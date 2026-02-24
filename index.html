@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game For My Love</title>
+    <style>
+        * { box-sizing: border-box; touch-action: manipulation; }
+        body { 
+            margin: 0; padding: 0; 
+            background-color: #fff0f3; 
+            font-family: 'Kanit', sans-serif; 
+            overflow: hidden; 
+            display: flex; flex-direction: column; align-items: center;
+        }
+        #ui-layer { padding: 20px; z-index: 10; pointer-events: none; }
+        .score-box { 
+            background: white; padding: 10px 20px; border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.2);
+            font-size: 20px; color: #ff4d6d; font-weight: bold;
+        }
+        
+        #game-area { 
+            width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; 
+        }
+
+        /* ตกแต่งบล็อกรูปภาพ */
+        .block {
+            position: absolute; width: 80px; height: 80px;
+            border: 4px solid white; border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden; cursor: pointer;
+            transition: transform 0.1s active;
+        }
+        .block img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* หน้าต่าง Surprise */
+        #popup {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%; max-width: 350px; background: white;
+            border-radius: 25px; padding: 20px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 100;
+        }
+        #popup img { width: 100%; border-radius: 15px; margin-bottom: 15px; }
+        #popup h2 { color: #ff4d6d; margin: 10px 0; }
+        #popup button {
+            background: #ff4d6d; color: white; border: none;
+            padding: 12px 25px; border-radius: 50px; font-size: 16px;
+        }
+
+        .heart { position: fixed; color: #ff4d6d; font-size: 20px; z-index: 99; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="ui-layer">
+        <div class="score-box">คะแนน: <span id="score">0</span> / 100 ❤️</div>
+    </div>
+
+    <div id="game-area"></div>
+
+    <div id="popup">
+        <img src="surprise.jpg" alt="Surprise Image">
+        <h2>เย้! เก่งจังเลย</h2>
+        <p id="love-text">ครบ 100 คะแนนแล้วนะ<br>เรักแฟนที่สุดเลยนะจ๊ะ ❤️</p>
+        <button onclick="location.reload()">เล่นใหม่อีกรอบ</button>
+    </div>
+
+    <script>
+        let score = 0;
+        const gameArea = document.getElementById('game-area');
+        const scoreDisplay = document.getElementById('score');
+        const popup = document.getElementById('popup');
+
+        function createBlock() {
+            if (score >= 100) return;
+
+            const block = document.createElement('div');
+            block.className = 'block';
+            
+            // ใส่รูปแฟนในบล็อก
+            const img = document.createElement('img');
+            img.src = 'fan.jpg'; 
+            block.appendChild(img);
+
+            // คำนวณตำแหน่งไม่ให้ล้นหน้าจอมือถือ
+            const maxX = window.innerWidth - 90;
+            const maxY = window.innerHeight - 150;
+            block.style.left = Math.random() * maxX + 'px';
+            block.style.top = Math.random() * maxY + 100 + 'px';
+
+            // กดแล้วได้คะแนน
+            block.addEventListener('touchstart', handleHit); // สำหรับมือถือ
+            block.addEventListener('mousedown', handleHit);   // สำหรับคอม
+
+            function handleHit(e) {
+                e.preventDefault();
+                score += 10;
+                scoreDisplay.innerText = score;
+                block.remove();
+
+                if (score >= 100) {
+                    winGame();
+                } else {
+                    createBlock();
+                }
+            }
+
+            gameArea.appendChild(block);
+        }
+
+        function winGame() {
+            popup.style.display = 'block';
+            // ปล่อยหัวใจร่วง
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-20px';
+                heart.style.transition = 'all 3s linear';
+                document.body.appendChild(heart);
+                setTimeout(() => {
+                    heart.style.top = '110vh';
+                    heart.style.transform = `translateX(${Math.random() * 100 - 50}px)`;
+                }, 10);
+            }, 200);
+        }
+
+        createBlock();
+    </script>
+</body>
+</html>
